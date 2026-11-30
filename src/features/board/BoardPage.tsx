@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AppConfig, ContentItem } from '../../domain/config'
 import { getMedia } from '../../services/storage/mediaRepository'
+import { getPlatformAdapter } from '../../services/platform/capacitor'
 import { acquireWakeLock, releaseWakeLock } from '../../services/platform/wakeLock'
+import { usePlatformLifecycle } from '../../services/platform/usePlatformLifecycle'
 import type { MediaRecord } from '../../services/storage/appRepository'
 import { BoardCanvas, type ResolvedFrame } from './BoardCanvas'
 import { useRotation } from './useRotation'
@@ -36,7 +38,9 @@ async function resolveFrame(
 }
 
 export function BoardPage({ config, loadMedia = getMedia }: BoardPageProps) {
-  const rotation = useRotation({ config })
+  const platform = getPlatformAdapter()
+  const { onResume } = usePlatformLifecycle(platform)
+  const rotation = useRotation({ config, onResume })
   const activeItem = useMemo(
     () => config.groups.flatMap((group) => group.content).find((item) => item.id === rotation.activeItemId),
     [config, rotation.activeItemId],

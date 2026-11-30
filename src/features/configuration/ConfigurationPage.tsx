@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAppConfig } from '../../app/useAppController'
 import { exportBundle, importBundle } from '../../services/bundle/archive'
 import { downloadBundle } from '../../services/bundle/download'
+import { getPlatformAdapter } from '../../services/platform/capacitor'
 import { ContentPanel } from './ContentPanel'
 import { GroupPanel } from './GroupPanel'
 import { ModePanel } from './ModePanel'
@@ -49,12 +50,7 @@ function BundleToolbar() {
     try {
       const snapshot = await getBoardSnapshot()
       const blob = await exportBundle(snapshot.config, snapshot.media)
-      const objectUrl = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = objectUrl
-      link.download = 'ezdmb_bundle.zip'
-      link.click()
-      URL.revokeObjectURL(objectUrl)
+      await getPlatformAdapter().saveAndShare(blob, 'ezdmb_bundle.zip')
       setMessage('Bundle exported successfully.')
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'The bundle could not be exported.')
