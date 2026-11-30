@@ -148,6 +148,24 @@ export function AppProvider({
     }))
   }
 
+  const applyBoardState = async (nextConfig: AppConfig, media: MediaRecord[]) => {
+    try {
+      await repository.replaceState(nextConfig, media)
+      configRef.current = nextConfig
+      setConfig(nextConfig)
+      setSelectedGroupId(nextConfig.groups[0]?.id ?? 'default')
+      setError(null)
+    } catch (bundleError) {
+      setError(errorMessage(bundleError))
+      throw bundleError
+    }
+  }
+
+  const getBoardSnapshot = async () => ({
+    config: configRef.current,
+    media: await repository.listMedia(),
+  })
+
   const value: AppControllerValue = {
     config,
     isLoading,
@@ -158,6 +176,8 @@ export function AppProvider({
     importFiles,
     removeContent,
     moveContent,
+    applyBoardState,
+    getBoardSnapshot,
   }
 
   return <AppControllerContext.Provider value={value}>{children}</AppControllerContext.Provider>
