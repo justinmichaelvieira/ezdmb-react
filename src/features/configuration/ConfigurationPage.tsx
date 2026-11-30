@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom'
 import { useAppConfig } from '../../app/useAppController'
 import { ContentPanel } from './ContentPanel'
+import { GroupPanel } from './GroupPanel'
+import { ModePanel } from './ModePanel'
+import { SchedulePanel } from './SchedulePanel'
 
 export function ConfigurationPage() {
   const { isLoading, error } = useAppConfig()
@@ -21,7 +24,10 @@ export function ConfigurationPage() {
       </header>
       {error ? <div className="error-banner" role="status">{error}</div> : null}
       <div className="configuration-grid">
+        <ModePanel />
         <ContentPanel />
+        <GroupPanel />
+        <SchedulePanel />
       </div>
     </main>
   )

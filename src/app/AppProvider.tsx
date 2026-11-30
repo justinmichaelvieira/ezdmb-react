@@ -1,4 +1,4 @@
-import { useEffect, useState, type PropsWithChildren } from 'react'
+import { useEffect, useRef, useState, type PropsWithChildren } from 'react'
 import { createDefaultConfig, type AppConfig, type ContentItem } from '../domain/config'
 import { contentKindFromName } from '../domain/media'
 import { replaceAppState, type MediaRecord } from '../services/storage/appRepository'
@@ -33,6 +33,7 @@ export function AppProvider({
   repository = defaultRepository,
 }: PropsWithChildren<{ repository?: AppStorageRepository }>) {
   const [config, setConfig] = useState<AppConfig>(createDefaultConfig)
+  const configRef = useRef(config)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedGroupId, setSelectedGroupId] = useState('default')
@@ -42,6 +43,7 @@ export function AppProvider({
     void repository.loadConfig().then(
       (loaded) => {
         if (cancelled) return
+        configRef.current = loaded
         setConfig(loaded)
         setSelectedGroupId(loaded.groups[0]?.id ?? 'default')
         setIsLoading(false)
@@ -59,12 +61,15 @@ export function AppProvider({
   const selectedId = selectedGroup?.id ?? 'default'
 
   const updateConfig = async (updater: AppConfig | ((current: AppConfig) => AppConfig)) => {
-    const next = typeof updater === 'function' ? updater(config) : updater
+    const previous = configRef.current
+    const next = typeof updater === 'function' ? updater(previous) : updater
+    configRef.current = next
     try {
       await repository.saveConfig(next)
       setConfig(next)
       setError(null)
     } catch (saveError) {
+      if (configRef.current === next) configRef.current = previous
       setError(errorMessage(saveError))
       throw saveError
     }
@@ -101,13 +106,15 @@ export function AppProvider({
 
     try {
       const existing = await repository.listMedia()
+      const current = configRef.current
       const next: AppConfig = {
-        ...config,
-        groups: config.groups.map((group) =>
+        ...current,
+        groups: current.groups.map((group) =>
           group.id === selectedId ? { ...group, content: [...group.content, ...imported] } : group,
         ),
       }
       await repository.replaceState(next, [...existing, ...records])
+      configRef.current = next
       setConfig(next)
       setError(null)
     } catch (importError) {
