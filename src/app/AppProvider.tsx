@@ -64,12 +64,15 @@ export function AppProvider({
     const previous = configRef.current
     const next = typeof updater === 'function' ? updater(previous) : updater
     configRef.current = next
+    setConfig(next)
     try {
       await repository.saveConfig(next)
-      setConfig(next)
       setError(null)
     } catch (saveError) {
-      if (configRef.current === next) configRef.current = previous
+      if (configRef.current === next) {
+        configRef.current = previous
+        setConfig(previous)
+      }
       setError(errorMessage(saveError))
       throw saveError
     }
