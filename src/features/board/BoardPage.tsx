@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AppConfig, ContentItem } from '../../domain/config'
 import { getMedia } from '../../services/storage/mediaRepository'
+import { acquireWakeLock, releaseWakeLock } from '../../services/platform/wakeLock'
 import type { MediaRecord } from '../../services/storage/appRepository'
 import { BoardCanvas, type ResolvedFrame } from './BoardCanvas'
 import { useRotation } from './useRotation'
@@ -44,6 +45,19 @@ export function BoardPage({ config, loadMedia = getMedia }: BoardPageProps) {
   const [loadError, setLoadError] = useState<string | null>(null)
   const renderedUrlRef = useRef<string | undefined>(undefined)
   const createdUrlsRef = useRef(new Set<string>())
+
+  useEffect(() => {
+    const syncWakeLock = () => {
+      if (document.visibilityState === 'hidden') void releaseWakeLock()
+      else void acquireWakeLock()
+    }
+    syncWakeLock()
+    document.addEventListener('visibilitychange', syncWakeLock)
+    return () => {
+      document.removeEventListener('visibilitychange', syncWakeLock)
+      void releaseWakeLock()
+    }
+  }, [])
 
   useEffect(() => {
     if (!activeItem || activeItem.kind === 'unavailable') return
