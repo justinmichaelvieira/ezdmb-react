@@ -25,3 +25,101 @@ button, input, select, textarea { font: inherit; }
   font-size: clamp(3rem, 12vw, 8rem);
   letter-spacing: -0.06em;
 }
+
+.board-page,
+.board-canvas {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #000;
+}
+
+.board-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+}
+
+.board-media--image,
+.board-media--video {
+  object-fit: fill;
+}
+
+.board-media--text {
+  overflow: auto;
+  padding: clamp(2rem, 7vw, 7rem);
+  color: #fff;
+  background: #0b1020;
+  font-family: inherit;
+  font-size: clamp(1.35rem, 4vw, 4.5rem);
+  line-height: 1.35;
+  white-space: pre-wrap;
+}
+
+.board-video-wrap {
+  position: relative;
+  height: 100%;
+}
+
+.board-media-enable,
+.board-inline-error,
+.board-notice {
+  position: absolute;
+  z-index: 2;
+  border: 1px solid rgb(255 255 255 / 18%);
+  color: #f8fafc;
+  background: rgb(15 23 42 / 84%);
+  backdrop-filter: blur(12px);
+}
+
+.board-media-enable {
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.board-inline-error,
+.board-notice {
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: min(92vw, 48rem);
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  text-align: center;
+}
+
+.board-inline-error { bottom: 5rem; }
+
+.board-empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 100%;
+  padding: 2rem;
+  color: #cbd5e1;
+  background: radial-gradient(circle at 50% 30%, #1e293b, #020617 68%);
+  text-align: center;
+}
+
+.board-empty__mark {
+  display: grid;
+  width: 5rem;
+  height: 5rem;
+  margin-bottom: 1.25rem;
+  place-items: center;
+  border-radius: 1.4rem;
+  color: #fff;
+  background: linear-gradient(145deg, #6366f1, #22d3ee);
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.board-empty h1 { margin: 0; color: #f8fafc; font-size: clamp(2rem, 6vw, 4.5rem); }
+.board-empty p { max-width: 38rem; margin: 0.75rem 0 0; font-size: clamp(1rem, 2vw, 1.35rem); }
