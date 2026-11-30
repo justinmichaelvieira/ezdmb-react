@@ -1,7 +1,13 @@
+import { BrowserRouter } from 'react-router-dom'
+import { AppProvider } from './AppProvider'
+import { AppRoutes } from './routes'
+
 export function App() {
   return (
-    <main className="app-shell">
-      <h1>ezdmb</h1>
-    </main>
+    <BrowserRouter>
+      <AppProvider>
+        <AppRoutes />
+      </AppProvider>
+    </BrowserRouter>
   )
 }

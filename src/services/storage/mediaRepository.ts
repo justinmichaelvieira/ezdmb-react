@@ -16,6 +16,15 @@ export async function getMedia(id: string): Promise<StoredMediaRecord | undefine
   }
 }
 
+export async function getAllMedia(): Promise<StoredMediaRecord[]> {
+  try {
+    const database = await openEzdmbDatabase()
+    return await database.getAll('media')
+  } catch (error) {
+    throw new StorageOperationError('Could not list local media.', { cause: error })
+  }
+}
+
 export async function putMedia(blob: Blob, metadata: MediaMetadata): Promise<void> {
   try {
     const database = await openEzdmbDatabase()
