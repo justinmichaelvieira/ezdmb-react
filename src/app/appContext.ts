@@ -10,6 +10,7 @@ export interface AppControllerValue {
   selectGroup(groupId: string): void
   updateConfig(updater: AppConfig | ((current: AppConfig) => AppConfig)): Promise<void>
   importFiles(files: readonly File[]): Promise<void>
+  addWebPage(url: string): Promise<boolean>
   removeContent(itemId: string): Promise<void>
   moveContent(itemId: string, direction: -1 | 1): Promise<void>
   applyBoardState(config: AppConfig, media: MediaRecord[]): Promise<void>

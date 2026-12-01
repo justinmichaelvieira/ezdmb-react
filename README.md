@@ -6,7 +6,7 @@ A local-first digital menu board built with React, TypeScript, Vite, and Capacit
 
 - Full-window menu board with fixed-interval, scheduled, and no-rotation modes.
 - Named content groups with daily, weekly, and dated 30-minute schedules.
-- Images, text, video, PDF, and embeddable HTTP(S) web pages.
+- Images, text, video, PDF, and embeddable HTTP(S) web pages that can be added directly in configuration.
 - Transactional ZIP bundle import/export, including imports from the Python app's `dmb_config.json` bundles.
 - IndexedDB persistence for configuration and media blobs with no required server account.
 - Offline PWA shell, browser wake lock, native screen orientation/status-bar control, native keep-awake, and file sharing through Capacitor.

@@ -88,6 +88,40 @@ describe('ConfigurationPage', () => {
     expect(fake.read().groups[0].content).toHaveLength(0)
   })
 
+  it('adds an HTTP or HTTPS web page to the selected group', async () => {
+    const fake = storage()
+    renderConfiguration(fake.repository)
+
+    await screen.findByRole('heading', { name: 'Configure your board' })
+    fireEvent.change(screen.getByLabelText('Web page URL'), {
+      target: { value: 'https://example.com/menu' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Add web page' }))
+
+    expect(await screen.findByText('example.com')).toBeInTheDocument()
+    expect(fake.read().groups[0].content[0]).toMatchObject({
+      name: 'example.com',
+      kind: 'web',
+      url: 'https://example.com/menu',
+    })
+  })
+
+  it('rejects non-HTTP web page URLs', async () => {
+    const fake = storage()
+    renderConfiguration(fake.repository)
+
+    await screen.findByRole('heading', { name: 'Configure your board' })
+    fireEvent.change(screen.getByLabelText('Web page URL'), {
+      target: { value: 'ftp://example.com/menu' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Add web page' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Enter a valid HTTP or HTTPS URL.',
+    )
+    expect(fake.read().groups[0].content).toHaveLength(0)
+  })
+
   it('removes and reorders content items', async () => {
     const fake = storage(configWith([
       { id: 'a', name: 'a.jpg', kind: 'image', mediaId: 'a' },

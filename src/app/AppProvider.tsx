@@ -126,6 +126,35 @@ export function AppProvider({
     }
   }
 
+  const addWebPage = async (value: string): Promise<boolean> => {
+    let url: URL
+    try {
+      url = new URL(value.trim())
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+        throw new Error('Enter a valid HTTP or HTTPS URL.')
+      }
+    } catch {
+      setError('Enter a valid HTTP or HTTPS URL.')
+      return false
+    }
+
+    await updateConfig((current) => ({
+      ...current,
+      groups: current.groups.map((group) => group.id === selectedId
+        ? {
+            ...group,
+            content: [...group.content, {
+              id: makeMediaId(),
+              name: url.hostname,
+              kind: 'web',
+              url: url.toString(),
+            }],
+          }
+        : group),
+    }))
+    return true
+  }
+
   const removeContent = async (itemId: string) => {
     await updateConfig((current) => ({
       ...current,
@@ -177,6 +206,7 @@ export function AppProvider({
     selectGroup: setSelectedGroupId,
     updateConfig,
     importFiles,
+    addWebPage,
     removeContent,
     moveContent,
     applyBoardState,
